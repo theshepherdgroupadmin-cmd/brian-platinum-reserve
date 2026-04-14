@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platinum Reserve | Off-Market Properties</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=ABeeZee&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 42px;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .header .subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .header .client-name {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 20px;
+        }
+
+        /* Properties Container */
+        .properties {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 20px 80px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        /* Property Card */
+        .property-card {
+            width: 520px;
+            background-color: #000000;
+        }
+
+        .property-card .image-container {
+            width: 100%;
+            height: 320px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .property-card .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .property-card:hover .image-container img {
+            transform: scale(1.03);
+        }
+
+        .property-card .details {
+            padding: 24px 0;
+        }
+
+        .property-card .property-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 26px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .property-card .property-address {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 6px;
+        }
+
+        .property-card .property-specs {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 6px;
+        }
+
+        .property-card .property-price {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            font-style: italic;
+            color: #ffffff;
+            margin-top: 4px;
+        }
+
+        .property-card .btn-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .save-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border: 1px solid #ffffff;
+            background-color: transparent;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .save-btn .icon {
+            font-size: 16px;
+            line-height: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .save-btn:hover {
+            border-color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .save-btn.saved {
+            border-color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .save-btn.saved .icon {
+            transform: scale(1.1);
+        }
+
+        .save-btn.saved:hover {
+            background-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .property-card .plans-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.8);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .property-card .plans-btn:hover {
+            background-color: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer p {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+        }
+
+        /* Map */
+        .map-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        .map-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 26px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #map {
+            width: 100%;
+            height: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .map-popup {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #000;
+        }
+
+        .map-popup strong {
+            font-size: 14px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 28px;
+                letter-spacing: 4px;
+            }
+
+            .properties {
+                padding: 30px 16px 60px;
+                gap: 30px;
+            }
+
+            .property-card {
+                width: 100%;
+            }
+
+            .property-card .image-container {
+                height: 240px;
+            }
+
+            .property-card .property-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Platinum Reserve</h1>
+        <div class="subtitle">Exclusive Off-Market Properties</div>
+        <div class="client-name">Prepared for Brian</div>
+    </div>
+
+    <div class="properties">
+
+        <!-- 4424A Lealand Ln -->
+        <div class="property-card">
+            <div class="image-container">
+                <img src="https://static.wixstatic.com/media/ba6d68_cdb0690c751f41ed95d594b1c8df9ddc~mv2.png/v1/crop/x_0,y_44,w_1536,h_937/fill/w_569,h_347,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/55404d35-ec71-4ff6-8afb-177e30c561fe.png" alt="4424A Lealand Ln">
+            </div>
+            <div class="details">
+                <h2 class="property-title">4424A Lealand Ln</h2>
+                <p class="property-address">4424A Lealand Ln, Nashville, TN 37204</p>
+                <p class="property-specs">4 BD | 5.1 BA | 4,399 SF | .23 AC | 2 Car Garage</p>
+                <p class="property-price">$2.200M &ndash; Fall 2026</p>
+                <div class="btn-row">
+                    <button class="save-btn" onclick="toggleSave(this, '4424A Lealand Ln')">
+                        Save for Later
+                    </button>
+                    <a href="BUILDING_PLANS_4424A_Lealand_Ln.pdf" target="_blank" class="plans-btn">Building Plans</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4424B Lealand Ln -->
+        <div class="property-card">
+            <div class="image-container">
+                <img src="https://static.wixstatic.com/media/ba6d68_cdb0690c751f41ed95d594b1c8df9ddc~mv2.png/v1/crop/x_0,y_44,w_1536,h_937/fill/w_569,h_347,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/55404d35-ec71-4ff6-8afb-177e30c561fe.png" alt="4424B Lealand Ln">
+            </div>
+            <div class="details">
+                <h2 class="property-title">4424B Lealand Ln</h2>
+                <p class="property-address">4424B Lealand Ln, Nashville, TN 37204</p>
+                <p class="property-specs">4 BD | 5.1 BA | 4,346 SF | .23 AC | 2 Car Garage</p>
+                <p class="property-price">$2.200M &ndash; Fall 2026</p>
+                <div class="btn-row">
+                    <button class="save-btn" onclick="toggleSave(this, '4424B Lealand Ln')">
+                        Save for Later
+                    </button>
+                    <a href="BUILDING_PLANS_4424B_Lealand_Ln.pdf" target="_blank" class="plans-btn">Building Plans</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1200 Clifton Ln -->
+        <div class="property-card">
+            <div class="image-container">
+                <img src="https://static.wixstatic.com/media/ba6d68_8d26827c20734d3ca0fcfb2d1def5c0a~mv2.png/v1/fill/w_569,h_347,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Screen%20Shot%202026-02-05%20at%2010_26_23%20PM.png" alt="1200 Clifton Ln">
+            </div>
+            <div class="details">
+                <h2 class="property-title">1200 Clifton Ln</h2>
+                <p class="property-address">1200 Clifton Ln, Nashville, TN 37212</p>
+                <p class="property-specs">4 BD | 4.2 BA | 4,090 SF | .18 AC | Primary on Main | Pool</p>
+                <p class="property-price">$2.000M &ndash; Fall 2026</p>
+                <div class="btn-row">
+                    <button class="save-btn" onclick="toggleSave(this, '1200 Clifton Ln')">
+                        Save for Later
+                    </button>
+                    <a href="BUILDING_PLANS_1200_Clifton_Ln.pdf" target="_blank" class="plans-btn">Building Plans</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1202 Clifton Ln -->
+        <div class="property-card">
+            <div class="image-container">
+                <img src="https://static.wixstatic.com/media/ba6d68_8d26827c20734d3ca0fcfb2d1def5c0a~mv2.png/v1/fill/w_569,h_347,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Screen%20Shot%202026-02-05%20at%2010_26_23%20PM.png" alt="1202 Clifton Ln">
+            </div>
+            <div class="details">
+                <h2 class="property-title">1202 Clifton Ln</h2>
+                <p class="property-address">1202 Clifton Ln, Nashville, TN 37212</p>
+                <p class="property-specs">4 BD | 4.2 BA | 4,090 SF | .18 AC | Primary on Main | Pool</p>
+                <p class="property-price">$2.000M &ndash; Fall 2026</p>
+                <div class="btn-row">
+                    <button class="save-btn" onclick="toggleSave(this, '1202 Clifton Ln')">
+                        Save for Later
+                    </button>
+                    <a href="BUILDING_PLANS_1202_Clifton_Ln.pdf" target="_blank" class="plans-btn">Building Plans</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1306 Clifton Ln -->
+        <div class="property-card">
+            <div class="image-container">
+                <img src="1306_Clifton_Ln.avif" alt="1306 Clifton Ln">
+            </div>
+            <div class="details">
+                <h2 class="property-title">1306 Clifton Ln</h2>
+                <p class="property-address">1306 Clifton Ln, Nashville, TN 37212</p>
+                <p class="property-specs">4 BD | 4.1 BA | 3,895 SF | .17 AC | 2 Car Garage | Spa</p>
+                <p class="property-price">$2.050M &ndash; Winter 2026</p>
+                <div class="btn-row">
+                    <button class="save-btn" onclick="toggleSave(this, '1306 Clifton Ln')">
+                        Save for Later
+                    </button>
+                    <a href="BUILDING_PLANS_1306_Clifton_Ln.pdf" target="_blank" class="plans-btn">Building Plans</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1308 Clifton Ln -->
+        <div class="property-card">
+            <div class="image-container">
+                <img src="1308_Clifton_Ln.avif" alt="1308 Clifton Ln">
+            </div>
+            <div class="details">
+                <h2 class="property-title">1308 Clifton Ln</h2>
+                <p class="property-address">1308 Clifton Ln, Nashville, TN 37212</p>
+                <p class="property-specs">4 BD | 4.1 BA | 3,923 SF | .17 AC | 2 Car Garage | Pool</p>
+                <p class="property-price">$2.100M &ndash; Winter 2026</p>
+                <div class="btn-row">
+                    <button class="save-btn" onclick="toggleSave(this, '1308 Clifton Ln')">
+                        Save for Later
+                    </button>
+                    <a href="BUILDING_PLANS_1308_Clifton_Ln.pdf" target="_blank" class="plans-btn">Building Plans</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3411 Richards St -->
+        <div class="property-card">
+            <div class="image-container">
+                <img src="3411_Richards_St.jpg" alt="3411 Richards St">
+            </div>
+            <div class="details">
+                <h2 class="property-title">3411 Richards St</h2>
+                <p class="property-address">3411 Richards St, Nashville, TN 37215</p>
+                <p class="property-specs">5 BD | 4.5 BA | 4,690 SF | .46 AC | 2 Car Garage</p>
+                <p class="property-price">$2.099M</p>
+                <p class="property-note" style="font-family:'Montserrat',sans-serif;font-size:12px;font-weight:300;font-style:italic;color:rgba(255,255,255,0.55);margin-top:8px;">Note: This property is currently on market. It is included here because the seller believes it will fall out of contract next Monday.</p>
+                <div class="btn-row">
+                    <button class="save-btn" onclick="toggleSave(this, '3411 Richards St')">
+                        Save for Later
+                    </button>
+                    <a href="https://go.realtracs.com/1glEG3J" target="_blank" class="plans-btn">View Listing</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Map Section -->
+    <div class="map-section">
+        <h2 class="map-title">Property Locations</h2>
+        <div id="map"></div>
+    </div>
+
+    <div class="footer">
+        <p>Stonehouse Realty Co. &bull; Confidential &bull; Not for Public Distribution</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+    <script>
+        // Initialize Map
+        var map = L.map('map', {
+            scrollWheelZoom: false
+        }).setView([36.1080, -86.8100], 13);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '',
+            maxZoom: 19
+        }).addTo(map);
+
+        var properties = [
+            {
+                lat: 36.0905781, lng: -86.7905991,
+                title: '4424A & B Lealand Ln',
+                details: '4 BD | 5.1 BA | $2.200M'
+            },
+            {
+                lat: 36.1141370, lng: -86.7923660,
+                title: '1200 & 1202 Clifton Ln',
+                details: '4 BD | 4.2 BA | $2.000M'
+            },
+            {
+                lat: 36.1140056, lng: -86.7955939,
+                title: '1306 & 1308 Clifton Ln',
+                details: '4 BD | 4.1 BA | $2.050M–$2.100M'
+            },
+            {
+                lat: 36.1162966, lng: -86.8013433,
+                title: '3411 Richards St',
+                details: '5 BD | 4.5 BA | $2.099M'
+            },
+            {
+                lat: 36.1122601, lng: -86.8371751,
+                title: '3719 Estes Rd',
+                details: 'Coming Soon | $1.790M'
+            }
+        ];
+
+        var whiteIcon = L.divIcon({
+            className: 'custom-pin',
+            html: '<div style="width:14px;height:14px;background:#fff;border:2px solid #fff;border-radius:50%;box-shadow:0 0 8px rgba(255,255,255,0.5);"></div>',
+            iconSize: [14, 14],
+            iconAnchor: [7, 7],
+            popupAnchor: [0, -10]
+        });
+
+        properties.forEach(function(p) {
+            L.marker([p.lat, p.lng], { icon: whiteIcon })
+                .addTo(map)
+                .bindPopup('<div class="map-popup"><strong>' + p.title + '</strong>' + p.details + '</div>');
+        });
+
+        // Fit map to show all pins
+        var group = L.featureGroup(properties.map(function(p) {
+            return L.marker([p.lat, p.lng]);
+        }));
+        map.fitBounds(group.getBounds().pad(0.15));
+
+        function toggleSave(btn, propertyName) {
+            btn.classList.toggle('saved');
+            const isSaved = btn.classList.contains('saved');
+
+            if (isSaved) {
+                btn.innerHTML = 'Saved';
+                sendNotification(propertyName);
+            } else {
+                btn.innerHTML = 'Save for Later';
+            }
+        }
+
+        function sendNotification(propertyName) {
+            const data = {
+                name: 'Brian',
+                property: propertyName,
+                message: 'Brian has saved ' + propertyName + '!',
+                _subject: 'Platinum Reserve: Brian saved ' + propertyName,
+                _captcha: 'false',
+                _template: 'table'
+            };
+
+            fetch('https://formsubmit.co/ajax/ryan@stonehouserealtyco.com', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => console.log('Notification sent'))
+            .catch(error => console.log('Notification error:', error));
+        }
+    </script>
+
+</body>
+</html>
